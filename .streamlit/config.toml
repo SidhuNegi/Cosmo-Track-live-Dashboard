@@ -1,0 +1,31 @@
+# CosmoTrack dark "SCADA / SaaS command center" theme.
+#
+# These are Streamlit's native, documented theme keys — using them (instead of
+# scraping internal CSS class names) is what reskins every built-in widget
+# consistently (buttons, inputs, tabs, sidebar, dataframes, bordered
+# containers) and keeps working across Streamlit versions.
+#
+# The five keys below (base / primaryColor / backgroundColor /
+# secondaryBackgroundColor / textColor) have been stable since theming was
+# introduced and are guaranteed to work on streamlit>=1.52 (requirements.txt).
+# Everything after the blank line is newer (added in later 1.4x+ releases);
+# older installs that still satisfy requirements.txt simply ignore keys they
+# don't recognize, so this file is safe either way.
+
+[theme]
+base = "dark"
+primaryColor = "#10B981"
+backgroundColor = "#0B0F19"
+secondaryBackgroundColor = "#131A2A"
+textColor = "#F8FAFC"
+linkColor = "#10B981"
+font = "sans serif"
+
+borderColor = "#1E293B"
+dataframeBorderColor = "#1E293B"
+baseRadius = "0.6rem"
+buttonRadius = "0.5rem"
+showWidgetBorder = true
+redColor = "#EF4444"
+orangeColor = "#F59E0B"
+greenColor = "#10B981"

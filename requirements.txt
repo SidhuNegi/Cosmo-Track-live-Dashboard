@@ -1,0 +1,17 @@
+# CosmoTrack — Live Manufacturing Intelligence System
+# Tested with Python 3.11+ on Windows 11 / Linux
+
+streamlit>=1.52
+SQLAlchemy>=2.0
+pandas>=2.2
+plotly>=5.22
+openpyxl>=3.1
+bcrypt>=4.1
+requests>=2.31
+python-dotenv>=1.0
+
+# Optional — only needed if you migrate DATABASE_URL to PostgreSQL / Supabase
+psycopg2-binary>=2.9 ; python_version >= "3.9"
+
+# Dev / testing only
+pytest>=8.0
