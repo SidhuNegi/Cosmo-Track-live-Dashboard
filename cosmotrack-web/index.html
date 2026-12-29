@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CosmoTrack — Live Manufacturing Intelligence</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0b1120" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { background: #0b1120; color: #e2e8f0; font-family: 'Inter', system-ui, sans-serif; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; }
+    .kpi-top { height: 3px; background: linear-gradient(90deg, #10b981, #f43f5e); border-radius: 14px 14px 0 0; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(1.3); } }
+    .live-dot { animation: pulseDot 1.6s infinite; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <!-- LOGIN SCREEN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-8 shadow-2xl">
+      <div class="text-center mb-6">
+        <div class="text-4xl mb-2">🧴</div>
+        <h1 class="text-2xl font-extrabold tracking-tight text-white">CosmoTrack</h1>
+        <p class="text-sm text-slate-400">Live Manufacturing Intelligence System</p>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Username</label>
+          <input id="loginUser" type="text" required placeholder="e.g. admin or prod_shift1"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-400 mb-1">Password</label>
+          <input id="loginPass" type="password" required placeholder="ChangeMe@123"
+            class="w-full px-3.5 py-2.5 rounded-lg bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <p id="loginErr" class="text-xs text-rose-400 hidden"></p>
+        <button type="submit"
+          class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-white transition">
+          Log In
+        </button>
+      </form>
+      <div class="mt-5 pt-4 border-t border-slate-800">
+        <p class="text-xs text-slate-400 mb-2 font-semibold">Quick Demo Login (Password: ChangeMe@123):</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="quickLogin('admin')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-emerald-400">admin</button>
+          <button onclick="quickLogin('prod_shift1')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-400">prod_shift1</button>
+          <button onclick="quickLogin('qc_shift1')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-purple-400">qc_shift1</button>
+          <button onclick="quickLogin('maint_shift1')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-amber-400">maint_shift1</button>
+          <button onclick="quickLogin('store_admin')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-pink-400">store_admin</button>
+          <button onclick="quickLogin('tv_display')" class="text-xs px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-teal-400">tv_display</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP SHELL -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col md:flex-row">
+    <!-- SIDEBAR -->
+    <aside id="sidebar" class="w-full md:w-64 bg-slate-950 border-b md:border-b-0 md:border-r border-slate-800 p-4 flex flex-col justify-between shrink-0">
+      <div>
+        <div class="flex items-center justify-between mb-4">
+          <div class="flex items-center gap-2">
+            <span class="text-2xl">🧴</span>
+            <span class="font-extrabold text-lg text-white">CosmoTrack</span>
+          </div>
+          <span id="shiftBadge" class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold"></span>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800 mb-4">
+          <div id="userFullName" class="text-sm font-bold text-white"></div>
+          <div id="userRoleLabel" class="text-xs text-slate-400 mt-0.5"></div>
+        </div>
+        <nav id="navMenu" class="space-y-1"></nav>
+      </div>
+      <div class="mt-6 pt-4 border-t border-slate-800 space-y-2">
+        <button onclick="exportAllCSV()" id="btnExportAll" class="hidden w-full text-xs py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold">
+          ⬇️ Export Production CSV
+        </button>
+        <button onclick="logout()" class="w-full text-xs py-2 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 font-bold">
+          Log Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT AREA -->
+    <main class="flex-1 p-4 md:p-7 overflow-y-auto">
+      <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-sm font-semibold shadow-xl"></div>
+      <div id="pageContent"></div>
+    </main>
+  </div>
+
+<script>
+// ==================== DEFAULT SEED DATA ====================
+const DEFAULT_DB = {
+  users: [
+    { username: "admin", pass: "ChangeMe@123", name: "Owner / Manager", role: "admin" },
+    { username: "prod_shift1", pass: "ChangeMe@123", name: "Production Operator - Shift A", role: "production" },
+    { username: "qc_shift1", pass: "ChangeMe@123", name: "QC Inspector - Shift A", role: "qc" },
+    { username: "maint_shift1", pass: "ChangeMe@123", name: "Maintenance Tech - Shift A", role: "maintenance" },
+    { username: "store_admin", pass: "ChangeMe@123", name: "Store / Inventory Admin", role: "store" },
+    { username: "tv_display", pass: "ChangeMe@123", name: "Shop-Floor TV Display", role: "tv" },
+  ],
+  products: [
+    { sku: "LIP-001", name: "Matte Lipstick - Red 01", target: 2000 },
+    { sku: "FND-002", name: "Liquid Foundation 30ml", target: 1500 },
+    { sku: "SHP-003", name: "Herbal Shampoo 200ml", target: 3000 },
+  ],
+  machines: [
+    { code: "M-01", name: "Lipstick Molding Line 1", line: "Line 1", status: "Running" },
+    { code: "M-02", name: "Liquid Filling Line 2", line: "Line 2", status: "Running" },
+    { code: "M-03", name: "Shampoo Filling Line 3", line: "Line 3", status: "Running" },
+  ],
+  materials: [
+    { code: "RM-WAX", name: "Cosmetic Wax", type: "Raw Material", unit: "kg", stock: 500, reorder: 100 },
+    { code: "RM-PIG", name: "Red Pigment", type: "Raw Material", unit: "kg", stock: 18, reorder: 20 },
+    { code: "PK-BTL30", name: "30ml PET Bottle", type: "Packaging", unit: "pcs", stock: 5000, reorder: 1000 },
+    { code: "PK-CTN", name: "Export Carton Box", type: "Packaging", unit: "pcs", stock: 90, reorder: 100 },
+  ],
+  production: [
+    { date: todayStr(), shift: "A", sku: "LIP-001", batch: "BATCH-2026-001", machine: "M-01", planned: 2000, actual: 1890, rejected: 24, by: "prod_shift1" },
+    { date: todayStr(), shift: "A", sku: "FND-002", batch: "BATCH-2026-002", machine: "M-02", planned: 1500, actual: 1460, rejected: 15, by: "prod_shift1" },
+  ],
+  qc: [
+    { date: todayStr(), shift: "A", batch: "BATCH-2026-001", tested: 100, passed: 97, failed: 3, defect: "Labeling", by: "qc_shift1" },
+  ],
+  maintenance: [
+    { date: todayStr(), shift: "A", machine: "M-02", issue: "Sensor/PLC", status: "Resolved", downtime: 25, by: "maint_shift1" },
+  ],
+  inventory: []
+};
+
+const ROLE_PAGES = {
+  admin: ["dashboard", "tv", "handover", "production", "qc", "maintenance", "inventory"],
+  production: ["production"],
+  qc: ["qc"],
+  maintenance: ["maintenance"],
+  store: ["inventory"],
+  tv: ["tv"]
+};
+
+const PAGE_LABELS = {
+  dashboard: ["📊", "Executive Dashboard"],
+  tv: ["📺", "Shop-Floor TV Mode"],
+  handover: ["🔁", "Shift Handover"],
+  production: ["🏭", "Production Entry"],
+  qc: ["🔬", "QC Inspection"],
+  maintenance: ["🛠️", "Breakdown & Downtime"],
+  inventory: ["📦", "Material Ledger"]
+};
+
+let db = JSON.parse(localStorage.getItem("cosmotrack_db_v1")) || structuredClone(DEFAULT_DB);
+let currentUser = JSON.parse(sessionStorage.getItem("cosmotrack_user")) || null;
+let currentPage = null;
+let activeCharts = [];
+
+function saveDB() { localStorage.setItem("cosmotrack_db_v1", JSON.stringify(db)); }
+function todayStr() { return new Date().toISOString().split("T")[0]; }
+function getCurrentShift() {
+  const h = new Date().getHours();
+  if (h >= 6 && h < 14) return "A";
+  if (h >= 14 && h < 22) return "B";
+  return "C";
+}
+function showToast(msg, ok = true) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = `fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl text-sm font-semibold shadow-xl ${ok ? "bg-emerald-600 text-white" : "bg-rose-600 text-white"}`;
+  t.classList.remove("hidden");
+  setTimeout(() => t.classList.add("hidden"), 3000);
+}
+
+// ==================== AUTH ====================
+function quickLogin(u) {
+  document.getElementById("loginUser").value = u;
+  document.getElementById("loginPass").value = "ChangeMe@123";
+  document.getElementById("loginForm").requestSubmit();
+}
+
+document.getElementById("loginForm").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const u = document.getElementById("loginUser").value.trim();
+  const p = document.getElementById("loginPass").value;
+  const found = db.users.find(x => x.username === u && x.pass === p);
+  const err = document.getElementById("loginErr");
+  if (!found) {
+    err.textContent = "Invalid username or password.";
+    err.classList.remove("hidden");
+    return;
+  }
+  err.classList.add("hidden");
+  currentUser = found;
+  sessionStorage.setItem("cosmotrack_user", JSON.stringify(found));
+  bootApp();
+});
+
+function logout() {
+  currentUser = null;
+  sessionStorage.removeItem("cosmotrack_user");
+  document.getElementById("appShell").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+
+function bootApp() {
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appShell").classList.remove("hidden");
+  document.getElementById("shiftBadge").textContent = "Shift " + getCurrentShift();
+  document.getElementById("userFullName").textContent = currentUser.name;
+  document.getElementById("userRoleLabel").textContent = currentUser.role.toUpperCase();
+  document.getElementById("sidebar").style.display = currentUser.role === "tv" ? "none" : "flex";
+  document.getElementById("btnExportAll").classList.toggle("hidden", currentUser.role !== "admin");
+
+  const allowed = ROLE_PAGES[currentUser.role] || [];
+  currentPage = allowed[0];
+  renderNav(allowed);
+  renderPage();
+}
+
+function renderNav(allowed) {
+  const nav = document.getElementById("navMenu");
+  nav.innerHTML = allowed.map(k => {
+    const [icon, label] = PAGE_LABELS[k];
+    const active = k === currentPage ? "bg-emerald-600/20 text-emerald-400 border border-emerald-500/30" : "text-slate-300 hover:bg-slate-900";
+    return `<button onclick="goPage('${k}')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-semibold transition ${active}">
+      <span>${icon}</span><span>${label}</span></button>`;
+  }).join("");
+}
+
+function goPage(k) {
+  currentPage = k;
+  renderNav(ROLE_PAGES[currentUser.role]);
+  renderPage();
+}
+
+function destroyCharts() { activeCharts.forEach(c => c.destroy()); activeCharts = []; }
+
+// ==================== PAGES ====================
+function renderPage() {
+  destroyCharts();
+  const el = document.getElementById("pageContent");
+  if (currentPage === "dashboard") renderDashboard(el);
+  else if (currentPage === "tv") renderTVMode(el);
+  else if (currentPage === "handover") renderHandover(el);
+  else if (currentPage === "production") renderProduction(el);
+  else if (currentPage === "qc") renderQC(el);
+  else if (currentPage === "maintenance") renderMaintenance(el);
+  else if (currentPage === "inventory") renderInventory(el);
+}
+
+function calcMetrics() {
+  const planned = db.production.reduce((s, r) => s + r.planned, 0);
+  const actual = db.production.reduce((s, r) => s + r.actual, 0);
+  const rejected = db.production.reduce((s, r) => s + r.rejected, 0);
+  const rejPct = actual ? ((rejected / actual) * 100).toFixed(1) : "0.0";
+  const tested = db.qc.reduce((s, r) => s + r.tested, 0);
+  const passed = db.qc.reduce((s, r) => s + r.passed, 0);
+  const passPct = tested ? ((passed / tested) * 100).toFixed(1) : "0.0";
+  const openDt = db.maintenance.filter(m => m.status === "Open").reduce((s, r) => s + (r.downtime || 0), 0);
+  const lowStock = db.materials.filter(m => m.stock <= m.reorder);
+  return { planned, actual, rejected, rejPct, tested, passed, passPct, openDt, lowStock };
+}
+
+function kpiHTML(label, val, sub, color = "text-white") {
+  return `<div class="card overflow-hidden">
+    <div class="kpi-top"></div>
+    <div class="p-4">
+      <div class="text-xs font-semibold text-slate-400 uppercase tracking-wider">${label}</div>
+      <div class="text-2xl font-extrabold mt-1 ${color}">${val}</div>
+      <div class="text-xs text-slate-400 mt-1">${sub}</div>
+    </div>
+  </div>`;
+}
+
+function renderDashboard(el) {
+  const m = calcMetrics();
+  el.innerHTML = `
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-white">📊 Executive Live Dashboard</h2>
+        <p class="text-sm text-slate-400">Real-time plant performance at a glance</p>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span> LIVE
+      </div>
+    </div>
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+      ${kpiHTML("Actual / Planned", `${m.actual.toLocaleString()} / ${m.planned.toLocaleString()}`, `${m.planned ? ((m.actual/m.planned)*100).toFixed(1) : 0}% of target`)}
+      ${kpiHTML("Rejection Rate", `${m.rejPct}%`, `${m.rejected} units rejected`, Number(m.rejPct) > 3 ? "text-rose-400" : "text-emerald-400")}
+      ${kpiHTML("QC Pass Rate", `${m.passPct}%`, `${m.tested} samples tested`, Number(m.passPct) >= 95 ? "text-emerald-400" : "text-amber-400")}
+      ${kpiHTML("Open Downtime", `${m.openDt} min`, "Active breakdowns", m.openDt > 0 ? "text-rose-400" : "text-emerald-400")}
+      ${kpiHTML("Low-Stock Alerts", `${m.lowStock.length}`, "Below reorder level", m.lowStock.length > 0 ? "text-amber-400" : "text-emerald-400")}
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-6">
+      <div class="card p-5"><h3 class="font-bold text-sm mb-3 text-slate-200">Production: Planned vs Actual (by SKU)</h3><canvas id="prodChart" height="160"></canvas></div>
+      <div class="card p-5"><h3 class="font-bold text-sm mb-3 text-slate-200">Machine Status</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+          ${db.machines.map(mc => `
+            <div class="p-3.5 rounded-xl bg-slate-900 border ${mc.status === 'Running' ? 'border-emerald-500/40' : 'border-rose-500/40'}">
+              <div class="text-xs text-slate-400 font-bold">${mc.code} · ${mc.line}</div>
+              <div class="text-sm font-bold text-white mt-1">${mc.name}</div>
+              <div class="mt-2 inline-block text-xs px-2 py-0.5 rounded-full font-bold ${mc.status === 'Running' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">${mc.status}</div>
+            </div>`).join("")}
+        </div>
+      </div>
+    </div>
+    <div class="card p-5">
+      <h3 class="font-bold text-sm mb-3 text-slate-200">📦 Low-Stock Alerts</h3>
+      ${m.lowStock.length === 0 ? `<p class="text-sm text-emerald-400">✅ All materials are above reorder level.</p>` : `
+      <div class="overflow-x-auto"><table class="w-full text-sm text-left">
+        <thead class="text-xs text-slate-400 border-b border-slate-800"><tr><th class="py-2">Code</th><th>Material</th><th>Stock</th><th>Reorder</th></tr></thead>
+        <tbody class="divide-y divide-slate-800/60">
+          ${m.lowStock.map(x => `<tr><td class="py-2.5 font-mono text-xs">${x.code}</td><td>${x.name}</td><td class="text-rose-400 font-bold">${x.stock} ${x.unit}</td><td>${x.reorder} ${x.unit}</td></tr>`).join("")}
+        </tbody>
+      </table></div>`}
+    </div>`;
+
+  const bySku = {};
+  db.production.forEach(r => {
+    if (!bySku[r.sku]) bySku[r.sku] = { p: 0, a: 0 };
+    bySku[r.sku].p += r.planned; bySku[r.sku].a += r.actual;
+  });
+  activeCharts.push(new Chart(document.getElementById("prodChart"), {
+    type: "bar",
+    data: {
+      labels: Object.keys(bySku),
+      datasets: [
+        { label: "Planned", data: Object.values(bySku).map(v => v.p), backgroundColor: "#334155", borderRadius: 6 },
+        { label: "Actual", data: Object.values(bySku).map(v => v.a), backgroundColor: "#10b981", borderRadius: 6 }
+      ]
+    },
+    options: { plugins: { legend: { labels: { color: "#cbd5e1" } } }, scales: { x: { ticks: { color: "#94a3b8" } }, y: { ticks: { color: "#94a3b8" } } } }
+  }));
+}
+
+function renderTVMode(el) {
+  const m = calcMetrics();
+  el.innerHTML = `
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-3">
+        <span class="text-3xl">🧴</span>
+        <h2 class="text-3xl font-extrabold text-white">CosmoTrack — Shop-Floor TV</h2>
+        <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-sm">Shift ${getCurrentShift()}</span>
+      </div>
+      <div class="text-right">
+        <div class="text-xl font-mono font-bold text-emerald-400">${new Date().toLocaleTimeString()}</div>
+        ${currentUser.role === 'tv' ? `<button onclick="logout()" class="text-xs text-slate-500 hover:text-rose-400">Exit TV</button>` : ""}
+      </div>
+    </div>
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+      ${kpiHTML("Target vs Actual", `${m.actual.toLocaleString()} / ${m.planned.toLocaleString()}`, `${m.planned ? ((m.actual/m.planned)*100).toFixed(1) : 0}% Achieved`)}
+      ${kpiHTML("Rejection Rate", `${m.rejPct}%`, `${m.rejected} units`)}
+      ${kpiHTML("Quality Pass %", `${m.passPct}%`, `${m.tested} tested`, "text-emerald-400")}
+      ${kpiHTML("Open Downtime", `${m.openDt} min`, "Active issues", m.openDt > 0 ? "text-rose-400" : "text-emerald-400")}
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      ${db.machines.map(mc => `
+        <div class="card p-5 border-2 ${mc.status === 'Running' ? 'border-emerald-500/40' : 'border-rose-500/50'}">
+          <div class="text-xs text-slate-400 font-bold">${mc.code} · ${mc.line}</div>
+          <div class="text-lg font-extrabold text-white mt-1">${mc.name}</div>
+          <div class="mt-3 text-sm font-bold ${mc.status === 'Running' ? 'text-emerald-400' : 'text-rose-400'}">● ${mc.status}</div>
+        </div>`).join("")}
+    </div>`;
+}
+
+function renderHandover(el) {
+  const m = calcMetrics();
+  const txt = `*CosmoTrack — Shift Handover Summary*\nDate: ${todayStr()}   Shift: ${getCurrentShift()}\n\nProduction: ${m.actual} / ${m.planned} (Planned) units\nRejection Rate: ${m.rejPct}% (${m.rejected} rejected)\nQC Pass Rate: ${m.passPct}% (${m.tested} tested)\nOpen Downtime: ${m.openDt} min\nLow-Stock Alerts: ${m.lowStock.length} item(s)`;
+  el.innerHTML = `
+    <h2 class="text-2xl font-extrabold text-white mb-1">🔁 Shift Handover Summary</h2>
+    <p class="text-sm text-slate-400 mb-6">Copy and share on WhatsApp or Telegram in one click</p>
+    <div class="card p-5 max-w-2xl">
+      <pre id="handoverText" class="bg-slate-950 p-4 rounded-xl text-sm text-emerald-300 whitespace-pre-wrap border border-slate-800">${txt}</pre>
+      <button onclick="navigator.clipboard.writeText(document.getElementById('handoverText').textContent); showToast('Copied for WhatsApp!');"
+        class="mt-4 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm text-white">
+        📋 Copy for WhatsApp / Telegram
+      </button>
+    </div>`;
+}
+
+function renderProduction(el) {
+  el.innerHTML = `
+    <h2 class="text-2xl font-extrabold text-white mb-1">🏭 Production Entry</h2>
+    <p class="text-sm text-slate-400 mb-6">Duplicate batch numbers per SKU are blocked automatically.</p>
+    <form id="prodForm" class="card p-5 grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div><label class="text-xs text-slate-400">Product / SKU</label>
+        <select id="pSku" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm">${db.products.map(p => `<option value="${p.sku}">${p.sku} — ${p.name}</option>`).join("")}</select></div>
+      <div><label class="text-xs text-slate-400">Batch Number *</label>
+        <input id="pBatch" required placeholder="BATCH-2026-009" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
+      <div><label class="text-xs text-slate-400">Machine</label>
+        <select id="pMach" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm">${db.machines.map(m => `<option value="${m.code}">${m.code} — ${m.name}</option>`).join("")}</select></div>
+      <div><label class="text-xs text-slate-400">Planned Qty</label><input id="pPlan" type="number" min="0" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
+      <div><label class="text-xs text-slate-400">Actual Qty</label><input id="pAct" type="number" min="0" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
+      <div><label class="text-xs text-slate-400">Rejected Qty</label><input id="pRej" type="number" min="0" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
+      <div class="md:col-span-3"><button type="submit" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">Submit Entry</button></div>
+    </form>
+    <div class="card p-5 overflow-x-auto">
+      <h3 class="font-bold text-sm mb-3">Recent Production Entries</h3>
+      <table class="w-full text-sm text-left"><thead class="text-xs text-slate-400 border-b border-slate-800"><tr><th class="py-2">Date</th><th>Shift</th><th>SKU</th><th>Batch</th><th>Planned</th><th>Actual</th><th>Rejected</th></tr></thead>
+      <tbody class="divide-y divide-slate-800/60">${db.production.slice().reverse().map(r => `<tr><td class="py-2">${r.date}</td><td>${r.shift}</td><td>${r.sku}</td><td class="font-mono text-xs">${r.batch}</td><td>${r.planned}</td><td class="text-emerald-400 font-bold">${r.actual}</td><td class="text-rose-400">${r.rejected}</td></tr>`).join("")}</tbody></table>
+    </div>`;
+  document.getElementById("prodForm").onsubmit = (e) => {
+    e.preventDefault();
+    const sku = pSku.value, batch = pBatch.value.trim(), planned = +pPlan.value, actual = +pAct.value, rejected = +pRej.value;
+    if (rejected > actual) return showToast("Rejected Qty cannot exceed Actual Qty!", false);
+    if (db.production.some(r => r.sku === sku && r.batch.toLowerCase() === batch.toLowerCase()))
+      return showToast("Batch Number already exists for this SKU!", false);
+    db.production.push({ date: todayStr(), shift: getCurrentShift(), sku, batch, machine: pMach.value, planned, actual, rejected, by: currentUser.username });
+    saveDB(); showToast(`Saved Batch ${batch}`); renderPage();
+  };
+}
+
+function renderQC(el) {
+  el.innerHTML = `
+    <h2 class="text-2xl font-extrabold text-white mb-6">🔬 QC Inspection Entry</h2>
+    <form id="qcForm" class="card p-5 grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div><label class="text-xs text-slate-400">Batch Number *</label><input id="qBatch" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
+      <div><label class="text-xs text-slate-400">Samples Tested</label><input id="qTest" type="number" min="0" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
+      <div><label class="text-xs text-slate-400">Passed Samples</label><input id="qPass" type="number" min="0" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
+      <div><label class="text-xs text-slate-400">Failed Samples</label><input id="qFail" type="number" min="0" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
+      <div><label class="text-xs text-slate-400">Defect Category</label><select id="qDef" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm"><option>Leakage</option><option>Labeling</option><option>Viscosity/pH</option><option>Packaging Damage</option><option>Other</option></select></div>
+      <div class="md:col-span-3"><button type="submit" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">Submit QC Entry</button></div>
+    </form>`;
+  document.getElementById("qcForm").onsubmit = (e) => {
+    e.preventDefault();
+    const tested = +qTest.value, passed = +qPass.value, failed = +qFail.value;
+    if (passed + failed > tested) return showToast("Passed + Failed cannot exceed Samples Tested!", false);
+    db.qc.push({ date: todayStr(), shift: getCurrentShift(), batch: qBatch.value.trim(), tested, passed, failed, defect: qDef.value, by: currentUser.username });
+    saveDB(); showToast("QC entry saved!"); renderPage();
+  };
+}
+
+function renderMaintenance(el) {
+  el.innerHTML = `
+    <h2 class="text-2xl font-extrabold text-white mb-6">🛠️ Breakdown & Downtime</h2>
+    <form id="mForm" class="card p-5 grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      <div><label class="text-xs text-slate-400">Machine</label><select id="mMach" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm">${db.machines.map(m => `<option value="${m.code}">${m.code} — ${m.name}</option>`).join("")}</select></div>
+      <div><label class="text-xs text-slate-400">Issue Category</label><select id="mIss" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm"><option>Mechanical</option><option>Electrical</option><option>Sensor/PLC</option><option>Changeover</option></select></div>
+      <div><label class="text-xs text-slate-400">Status</label><select id="mStat" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm"><option>Open</option><option>Resolved</option></select></div>
+      <div><label class="text-xs text-slate-400">Downtime (minutes)</label><input id="mDt" type="number" min="0" value="0" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
+      <div class="md:col-span-2"><button type="submit" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">Log Breakdown</button></div>
+    </form>`;
+  document.getElementById("mForm").onsubmit = (e) => {
+    e.preventDefault();
+    const mc = db.machines.find(x => x.code === mMach.value);
+    if (mc) mc.status = mStat.value === "Open" ? "Under Maintenance" : "Running";
+    db.maintenance.push({ date: todayStr(), shift: getCurrentShift(), machine: mMach.value, issue: mIss.value, status: mStat.value, downtime: +mDt.value, by: currentUser.username });
+    saveDB(); showToast("Maintenance logged!"); renderPage();
+  };
+}
+
+function renderInventory(el) {
+  el.innerHTML = `
+    <h2 class="text-2xl font-extrabold text-white mb-6">📦 Raw Material & Packaging Ledger</h2>
+    <form id="iForm" class="card p-5 grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div><label class="text-xs text-slate-400">Material</label><select id="iMat" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm">${db.materials.map(m => `<option value="${m.code}">${m.code} — ${m.name} (${m.stock} ${m.unit})</option>`).join("")}</select></div>
+      <div><label class="text-xs text-slate-400">Type</label><select id="iType" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm"><option value="IN">IN (Receipt)</option><option value="OUT">OUT (Consumption)</option></select></div>
+      <div><label class="text-xs text-slate-400">Quantity</label><input id="iQty" type="number" min="1" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
+      <div class="md:col-span-3"><button type="submit" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">Update Stock</button></div>
+    </form>
+    <div class="card p-5 overflow-x-auto">
+      <table class="w-full text-sm text-left"><thead class="text-xs text-slate-400 border-b border-slate-800"><tr><th class="py-2">Code</th><th>Name</th><th>Stock</th><th>Reorder</th><th>Status</th></tr></thead>
+      <tbody class="divide-y divide-slate-800/60">${db.materials.map(m => `<tr><td class="py-2.5 font-mono text-xs">${m.code}</td><td>${m.name}</td><td class="font-bold">${m.stock} ${m.unit}</td><td>${m.reorder} ${m.unit}</td><td>${m.stock <= m.reorder ? '<span class="text-rose-400 font-bold">⚠️ LOW</span>' : '<span class="text-emerald-400">✅ OK</span>'}</td></tr>`).join("")}</tbody></table>
+    </div>`;
+  document.getElementById("iForm").onsubmit = (e) => {
+    e.preventDefault();
+    const mat = db.materials.find(x => x.code === iMat.value), qty = +iQty.value;
+    if (iType.value === "OUT" && qty > mat.stock) return showToast(`Only ${mat.stock} ${mat.unit} in stock!`, false);
+    mat.stock += iType.value === "IN" ? qty : -qty;
+    saveDB(); showToast("Stock updated!"); renderPage();
+  };
+}
+
+function exportAllCSV() {
+  const rows = [["Date","Shift","SKU","Batch","Machine","Planned","Actual","Rejected"], ...db.production.map(r => [r.date,r.shift,r.sku,r.batch,r.machine,r.planned,r.actual,r.rejected])];
+  const blob = new Blob([rows.map(r => r.join(",")).join("\n")], { type: "text/csv" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `cosmotrack_${todayStr()}.csv`; a.click();
+}
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});
+if (currentUser) bootApp();
+</script>
+</body>
+</html>
