@@ -21,7 +21,6 @@
 </head>
 <body class="min-h-screen">
 
-  <!-- DIRECT ROLE SELECTION SCREEN (TRIAL MODE — LIVE CLOUD SYNC) -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="card w-full max-w-2xl p-6 md:p-8 shadow-2xl">
       <div class="text-center mb-6">
@@ -34,32 +33,32 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button onclick="enterRole('admin')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500 transition group">
+        <button onclick="enterRole('admin')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-emerald-500 transition">
           <div class="flex items-center justify-between"><span class="text-2xl">📊</span><span class="text-xs text-emerald-400 font-bold">Enter →</span></div>
           <div class="font-bold text-white mt-2">Factory Manager / Admin</div>
           <div class="text-xs text-slate-400 mt-0.5">Full Dashboard, TV Mode, Handover & All Forms</div>
         </button>
-        <button onclick="enterRole('prod_shift1')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-sky-500 transition group">
+        <button onclick="enterRole('prod_shift1')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-sky-500 transition">
           <div class="flex items-center justify-between"><span class="text-2xl">🏭</span><span class="text-xs text-sky-400 font-bold">Enter →</span></div>
           <div class="font-bold text-white mt-2">Production Operator</div>
           <div class="text-xs text-slate-400 mt-0.5">Batch Production & Rejection Entry</div>
         </button>
-        <button onclick="enterRole('qc_shift1')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-purple-500 transition group">
+        <button onclick="enterRole('qc_shift1')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-purple-500 transition">
           <div class="flex items-center justify-between"><span class="text-2xl">🔬</span><span class="text-xs text-purple-400 font-bold">Enter →</span></div>
           <div class="font-bold text-white mt-2">QC Inspector</div>
           <div class="text-xs text-slate-400 mt-0.5">Sample Testing & Defect Logging</div>
         </button>
-        <button onclick="enterRole('maint_shift1')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-500 transition group">
+        <button onclick="enterRole('maint_shift1')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-amber-500 transition">
           <div class="flex items-center justify-between"><span class="text-2xl">🛠️</span><span class="text-xs text-amber-400 font-bold">Enter →</span></div>
           <div class="font-bold text-white mt-2">Maintenance Technician</div>
           <div class="text-xs text-slate-400 mt-0.5">Machine Breakdown & Downtime Tracking</div>
         </button>
-        <button onclick="enterRole('store_admin')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-pink-500 transition group">
+        <button onclick="enterRole('store_admin')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-pink-500 transition">
           <div class="flex items-center justify-between"><span class="text-2xl">📦</span><span class="text-xs text-pink-400 font-bold">Enter →</span></div>
           <div class="font-bold text-white mt-2">Store / Inventory Admin</div>
           <div class="text-xs text-slate-400 mt-0.5">Raw Material IN/OUT & Low-Stock Alerts</div>
         </button>
-        <button onclick="enterRole('tv_display')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-teal-500 transition group">
+        <button onclick="enterRole('tv_display')" class="text-left p-4 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-teal-500 transition">
           <div class="flex items-center justify-between"><span class="text-2xl">📺</span><span class="text-xs text-teal-400 font-bold">Enter →</span></div>
           <div class="font-bold text-white mt-2">Shop-Floor TV Mode</div>
           <div class="text-xs text-slate-400 mt-0.5">Full-Screen Read-Only Live Display</div>
@@ -68,7 +67,6 @@
     </div>
   </div>
 
-  <!-- MAIN APP SHELL -->
   <div id="appShell" class="hidden min-h-screen flex flex-col md:flex-row">
     <aside id="sidebar" class="w-full md:w-64 bg-slate-950 border-b md:border-b-0 md:border-r border-slate-800 p-4 flex flex-col justify-between shrink-0">
       <div>
@@ -96,7 +94,6 @@
   </div>
 
 <script>
-// ==================== SUPABASE CLOUD CONFIG ====================
 const SUPABASE_URL = "https://empsjacfytoidyhnzaow.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVtcHNqYWNmeXRvaWR5aG56YW93Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjI5MDQsImV4cCI6MjExNDEzODkwNH0.3t-j7utYNDLjPLxCIuJy20DaPz5JN1kCZjAL3XUCMKo";
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -136,6 +133,7 @@ let db = { machines: [], materials: [], production: [], qc: [], maintenance: [] 
 let currentUser = JSON.parse(sessionStorage.getItem("cosmotrack_user")) || null;
 let currentPage = null;
 let activeCharts = [];
+let tvClockTimer = null;
 
 function todayStr() { return new Date().toISOString().split("T")[0]; }
 function getCurrentShift() {
@@ -161,7 +159,8 @@ async function syncFromCloud(notify = false) {
       sb.from("qc").select("*").order("id", { ascending: true }),
       sb.from("maintenance").select("*").order("id", { ascending: true }),
     ]);
-    if (m.error) throw m.error;
+    const firstErr = m.error || mat.error || p.error || q.error || mn.error;
+    if (firstErr) throw firstErr;
     db.machines = m.data || [];
     db.materials = mat.data || [];
     db.production = p.data || [];
@@ -183,6 +182,7 @@ async function enterRole(username) {
 }
 
 function logout() {
+  if (tvClockTimer) { clearInterval(tvClockTimer); tvClockTimer = null; }
   currentUser = null;
   sessionStorage.removeItem("cosmotrack_user");
   document.getElementById("appShell").classList.add("hidden");
@@ -200,6 +200,7 @@ async function bootApp() {
   const allowed = ROLE_PAGES[currentUser.role] || [];
   currentPage = allowed[0];
   renderNav(allowed);
+  renderPage();
   await syncFromCloud(false);
 }
 
@@ -216,6 +217,7 @@ function destroyCharts() { activeCharts.forEach(c => c.destroy()); activeCharts 
 
 function renderPage() {
   destroyCharts();
+  if (tvClockTimer) { clearInterval(tvClockTimer); tvClockTimer = null; }
   const el = document.getElementById("pageContent");
   if (currentPage === "dashboard") renderDashboard(el);
   else if (currentPage === "tv") renderTVMode(el);
@@ -265,12 +267,12 @@ function renderDashboard(el) {
       <div class="card p-5"><h3 class="font-bold text-sm mb-3 text-slate-200">Production: Planned vs Actual (by SKU)</h3><canvas id="prodChart" height="160"></canvas></div>
       <div class="card p-5"><h3 class="font-bold text-sm mb-3 text-slate-200">Machine Status</h3>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-          ${db.machines.map(mc => `
+          ${db.machines.length ? db.machines.map(mc => `
             <div class="p-3.5 rounded-xl bg-slate-900 border ${mc.status === 'Running' ? 'border-emerald-500/40' : 'border-rose-500/40'}">
               <div class="text-xs text-slate-400 font-bold">${mc.code} · ${mc.line}</div>
               <div class="text-sm font-bold text-white mt-1">${mc.name}</div>
               <div class="mt-2 inline-block text-xs px-2 py-0.5 rounded-full font-bold ${mc.status === 'Running' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400'}">${mc.status}</div>
-            </div>`).join("")}
+            </div>`).join("") : `<div class="col-span-3 text-sm text-slate-400">No machines loaded. <button onclick="syncFromCloud(true)" class="underline text-emerald-400">Sync Now</button></div>`}
         </div>
       </div>
     </div>
@@ -301,8 +303,12 @@ function renderTVMode(el) {
   el.innerHTML = `
     <div class="flex items-center justify-between mb-6">
       <div class="flex items-center gap-3"><span class="text-3xl">🧴</span><h2 class="text-3xl font-extrabold text-white">CosmoTrack — Shop-Floor TV</h2><span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-sm">Shift ${getCurrentShift()}</span></div>
-      <div class="text-right"><div class="text-xl font-mono font-bold text-emerald-400">${new Date().toLocaleTimeString()}</div>
-        ${currentUser.role === 'tv' ? `<button onclick="logout()" class="text-xs text-slate-400 hover:text-emerald-400">🔄 Switch Role</button>` : ""}</div>
+      <div class="text-right"><div id="tvClock" class="text-xl font-mono font-bold text-emerald-400">${new Date().toLocaleTimeString()}</div>
+        <div class="flex items-center justify-end gap-3 mt-1">
+          <button onclick="syncFromCloud(true)" class="text-xs text-emerald-400 hover:underline">🔄 Sync Now</button>
+          ${currentUser.role === 'tv' ? `<button onclick="logout()" class="text-xs text-slate-400 hover:text-emerald-400">Switch Role</button>` : ""}
+        </div>
+      </div>
     </div>
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
       ${kpiHTML("Target vs Actual", `${m.actual.toLocaleString()} / ${m.planned.toLocaleString()}`, `${m.planned ? ((m.actual/m.planned)*100).toFixed(1) : 0}% Achieved`)}
@@ -311,10 +317,15 @@ function renderTVMode(el) {
       ${kpiHTML("Open Downtime", `${m.openDt} min`, "Active issues", m.openDt > 0 ? "text-rose-400" : "text-emerald-400")}
     </div>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-      ${db.machines.map(mc => `<div class="card p-5 border-2 ${mc.status === 'Running' ? 'border-emerald-500/40' : 'border-rose-500/50'}">
+      ${db.machines.length ? db.machines.map(mc => `<div class="card p-5 border-2 ${mc.status === 'Running' ? 'border-emerald-500/40' : 'border-rose-500/50'}">
         <div class="text-xs text-slate-400 font-bold">${mc.code} · ${mc.line}</div><div class="text-lg font-extrabold text-white mt-1">${mc.name}</div>
-        <div class="mt-3 text-sm font-bold ${mc.status === 'Running' ? 'text-emerald-400' : 'text-rose-400'}">● ${mc.status}</div></div>`).join("")}
+        <div class="mt-3 text-sm font-bold ${mc.status === 'Running' ? 'text-emerald-400' : 'text-rose-400'}">● ${mc.status}</div></div>`).join("")
+        : `<div class="col-span-3 card p-6 text-slate-400">No machines loaded from Supabase. <button onclick="syncFromCloud(true)" class="ml-2 underline text-emerald-400">Sync Now</button></div>`}
     </div>`;
+  tvClockTimer = setInterval(() => {
+    const c = document.getElementById("tvClock");
+    if (c) c.textContent = new Date().toLocaleTimeString();
+  }, 1000);
 }
 
 function renderHandover(el) {
@@ -394,18 +405,25 @@ function renderMaintenance(el) {
 }
 
 function renderInventory(el) {
-  el.innerHTML = `<h2 class="text-2xl font-extrabold text-white mb-6">📦 Raw Material & Packaging Ledger</h2>
+  const matOptions = db.materials.length
+    ? db.materials.map(m => `<option value="${m.code}">${m.code} — ${m.name} (${m.stock} ${m.unit})</option>`).join("")
+    : `<option value="">No materials found — click Sync Live Data</option>`;
+  el.innerHTML = `<div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-extrabold text-white">📦 Raw Material & Packaging Ledger</h2>
+      <button onclick="syncFromCloud(true)" class="text-xs px-3 py-2 rounded-lg bg-emerald-600/20 text-emerald-400 font-semibold">🔄 Sync Materials</button>
+    </div>
     <form id="iForm" class="card p-5 grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-      <div><label class="text-xs text-slate-400">Material</label><select id="iMat" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm">${db.materials.map(m => `<option value="${m.code}">${m.code} — ${m.name} (${m.stock} ${m.unit})</option>`).join("")}</select></div>
+      <div><label class="text-xs text-slate-400">Material</label><select id="iMat" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm">${matOptions}</select></div>
       <div><label class="text-xs text-slate-400">Type</label><select id="iType" class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm"><option value="IN">IN (Receipt)</option><option value="OUT">OUT (Consumption)</option></select></div>
       <div><label class="text-xs text-slate-400">Quantity</label><input id="iQty" type="number" min="1" required class="w-full mt-1 p-2.5 rounded-lg bg-slate-900 border border-slate-700 text-sm" /></div>
-      <div class="md:col-span-3"><button type="submit" class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 font-bold text-sm">Update Stock</button></div>
+      <div class="md:col-span-3"><button type="submit" ${db.materials.length ? "" : "disabled"} class="px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 font-bold text-sm">Update Stock</button></div>
     </form>
     <div class="card p-5 overflow-x-auto"><table class="w-full text-sm text-left"><thead class="text-xs text-slate-400 border-b border-slate-800"><tr><th class="py-2">Code</th><th>Name</th><th>Stock</th><th>Reorder</th><th>Status</th></tr></thead>
-      <tbody class="divide-y divide-slate-800/60">${db.materials.map(m => `<tr><td class="py-2.5 font-mono text-xs">${m.code}</td><td>${m.name}</td><td class="font-bold">${m.stock} ${m.unit}</td><td>${m.reorder} ${m.unit}</td><td>${Number(m.stock) <= Number(m.reorder) ? '<span class="text-rose-400 font-bold">⚠️ LOW</span>' : '<span class="text-emerald-400">✅ OK</span>'}</td></tr>`).join("")}</tbody></table></div>`;
+      <tbody class="divide-y divide-slate-800/60">${db.materials.length ? db.materials.map(m => `<tr><td class="py-2.5 font-mono text-xs">${m.code}</td><td>${m.name}</td><td class="font-bold">${m.stock} ${m.unit}</td><td>${m.reorder} ${m.unit}</td><td>${Number(m.stock) <= Number(m.reorder) ? '<span class="text-rose-400 font-bold">⚠️ LOW</span>' : '<span class="text-emerald-400">✅ OK</span>'}</td></tr>`).join("") : `<tr><td colspan="5" class="py-4 text-slate-400">No materials loaded from Supabase.</td></tr>`}</tbody></table></div>`;
   document.getElementById("iForm").onsubmit = async (e) => {
     e.preventDefault();
     const mat = db.materials.find(x => x.code === iMat.value), qty = +iQty.value;
+    if (!mat) return showToast("Please sync materials first!", false);
     if (iType.value === "OUT" && qty > Number(mat.stock)) return showToast(`Only ${mat.stock} ${mat.unit} in stock!`, false);
     const nextStock = Number(mat.stock) + (iType.value === "IN" ? qty : -qty);
     const { error } = await sb.from("materials").update({ stock: nextStock }).eq("code", mat.code);
