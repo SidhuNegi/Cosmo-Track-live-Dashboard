@@ -18,17 +18,24 @@ https://cosmo-track-live-dashboard.netlify.app
   - 📺 **Shop-Floor TV Mode:** Full-screen, read-only live KPI & machine status display with 30-second auto-refresh.
 - **☁️ Real-Time Multi-Device Cloud Sync (Supabase):** Entries logged on any mobile device or workstation sync instantly across the Executive Dashboard and Shop-Floor TV.
 - **📱 Installable Progressive Web App (PWA):** Lightweight web app (`manifest.json` + `sw.js`) that installs directly to Android, iOS, or Desktop home screens—no app store required.
-- **⚡ Built-in Operational Integrity:** Automatic Shift detection (`Shift A / B / C`), strict input validations (`Rejected <= Actual`, `Passed + Failed <= Tested`), and 1-click **Shift Handover Summaries** formatted for WhatsApp/Telegram.
+- **⚡ Built-in Operational Integrity:** Automatic Shift detection (`Shift A / B / C`), strict input validations (`Rejected <= Actual`, `Passed + Failed <= Tested`), and 1-click **Shift Handover Summaries** formatted for manual copy-paste into WhatsApp or Telegram.
 
 ---
 
 ## 🏗️ Dual-Frontend Architecture
 
-| Layer | Technology | Purpose |
+| Layer | Technology | Status / Purpose |
 | :--- | :--- | :--- |
-| **Web PWA (`cosmotrack-web/`)** | HTML5, Tailwind CSS, Chart.js, Service Worker | Zero-latency, installable mobile & shop-floor TV frontend hosted on **Netlify** |
-| **Cloud Database** | **Supabase (PostgreSQL)** | Real-time multi-device persistence across `machines`, `materials`, `production`, `qc`, and `maintenance` tables |
-| **Python Suite (`app.py`)** | Python, Streamlit, SQLAlchemy, Plotly, Pytest | Full analytical dashboard, local LAN SQLite/PostgreSQL support, and automated test suite |
+| **Web PWA (`cosmotrack-web/`)** | HTML5, Tailwind CSS, Chart.js, Service Worker | **Live on Netlify** — Zero-latency, installable mobile & shop-floor TV frontend |
+| **Cloud Database** | **Supabase (PostgreSQL)** | **Live** — Real-time multi-device persistence across `machines`, `materials`, `production`, `qc`, and `maintenance` tables |
+| **Python Suite (`app.py`)** | Python, Streamlit, SQLAlchemy, Plotly, Pytest | Analytical dashboard, local LAN SQLite/PostgreSQL support, automated test suite, and Telegram/Email notification module (`notifications.py`) |
+
+---
+
+## 🔔 Alerts & Notifications Status
+
+- **Web PWA (Netlify):** Uses **1-click Shift Handover copy** for WhatsApp/Telegram. Automated bot push alerts are **not live yet** in the PWA (planned via Netlify Functions or Supabase Edge Functions).
+- **Python / Streamlit Suite:** Supports configured Telegram/Email alerts via `notifications.py` when secrets are set in `.streamlit/secrets.toml` or Streamlit Cloud Secrets.
 
 ---
 
@@ -58,6 +65,7 @@ Cosmo-Track-live-Dashboard/
 │   ├── index.html           # Main PWA app, role cards, charts & cloud sync
 │   ├── manifest.json        # PWA install manifest
 │   └── sw.js                # Service Worker
+├── notifications.py         # Python/Streamlit Telegram & Email alert helper
 ├── app.py                   # Streamlit analytical dashboard
 ├── tests/                   # Automated pytest verification suite
 └── README.md                # Project documentation
